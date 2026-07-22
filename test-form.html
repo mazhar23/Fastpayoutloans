@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmailJS Test Form</title>
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; width: 200px; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .result { margin-top: 20px; padding: 10px; background: #f0f0f0; border-radius: 4px; }
+        .error { background: #ffe6e6; border: 1px solid #ff9999; }
+        .success { background: #e6ffe6; border: 1px solid #99ff99; }
+    </style>
+</head>
+<body>
+    <h1>EmailJS Test Form</h1>
+    <p>This tests both form inputs and EmailJS functionality.</p>
+
+    <div class="form-group">
+        <label for="test-purpose">Loan Purpose:</label>
+        <select id="test-purpose">
+            <option value="">Select purpose</option>
+            <option value="auto">Auto Purchase</option>
+            <option value="home">Home Improvement</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="test-amount">Loan Amount:</label>
+        <input type="number" id="test-amount" placeholder="Enter amount">
+    </div>
+
+    <div class="form-group">
+        <label for="test-email">Your Email:</label>
+        <input type="email" id="test-email" placeholder="your@email.com">
+    </div>
+
+    <button onclick="testForm()">Test Form</button>
+    <button onclick="fillForm()">Fill Form</button>
+    <button onclick="testEmailJS()">Test EmailJS</button>
+
+    <div id="result" class="result"></div>
+
+    <script>
+        // Initialize EmailJS
+        (function() {
+            emailjs.init("Lb9kHIr32ngOMlI9P");
+            console.log('EmailJS initialized');
+        })();
+
+        function testForm() {
+            const purpose = document.getElementById('test-purpose').value;
+            const amount = document.getElementById('test-amount').value;
+            const email = document.getElementById('test-email').value;
+
+            const result = document.getElementById('result');
+            result.innerHTML = `
+                <strong>Form Values:</strong><br>
+                Purpose: "${purpose}"<br>
+                Amount: "${amount}"<br>
+                Email: "${email}"<br><br>
+                <strong>Validation:</strong><br>
+                Purpose Valid: ${purpose !== ''}<br>
+                Amount Valid: ${amount.trim() !== ''}<br>
+                Email Valid: ${email.trim() !== ''}
+            `;
+
+            if (purpose && amount.trim() && email.trim()) {
+                result.innerHTML += '<br><br><strong style="color: green;">✅ SUCCESS: Form is working!</strong>';
+            } else {
+                result.innerHTML += '<br><br><strong style="color: red;">❌ Please fill all fields</strong>';
+            }
+        }
+
+        function fillForm() {
+            document.getElementById('test-purpose').value = 'auto';
+            document.getElementById('test-amount').value = '25000';
+            document.getElementById('test-email').value = 'test@example.com';
+            testForm();
+        }
+
+        function testEmailJS() {
+            const purpose = document.getElementById('test-purpose').value;
+            const amount = document.getElementById('test-amount').value;
+            const email = document.getElementById('test-email').value;
+
+            const result = document.getElementById('result');
+            result.className = 'result';
+
+            if (!purpose || !amount.trim() || !email.trim()) {
+                result.innerHTML = '<strong style="color: red;">❌ Please fill all fields before testing EmailJS</strong>';
+                result.classList.add('error');
+                return;
+            }
+
+            result.innerHTML = '<strong>🔄 Sending test email via EmailJS...</strong>';
+
+            const templateParams = {
+                to_email: 'discoverfinancial09@gmail.com',
+                from_name: 'EmailJS Test Form',
+                subject: 'Test Email from Loan Application',
+                message: `Test email from loan application form.\n\nPurpose: ${purpose}\nAmount: $${amount}\nEmail: ${email}`,
+                reply_to: email,
+                submission_date: new Date().toLocaleString()
+            };
+
+            console.log('Sending EmailJS test with params:', templateParams);
+
+            emailjs.send('service_2g303pn', 'template_byo5yqg', templateParams)
+                .then(function(response) {
+                    console.log('✅ EmailJS SUCCESS:', response);
+                    result.innerHTML = `
+                        <strong style="color: green;">✅ EmailJS Test Successful!</strong><br>
+                        Response: ${JSON.stringify(response)}<br>
+                        Check your email: discoverfinancial09@gmail.com
+                    `;
+                    result.classList.add('success');
+                })
+                .catch(function(error) {
+                    console.error('❌ EmailJS ERROR:', error);
+                    result.innerHTML = `
+                        <strong style="color: red;">❌ EmailJS Test Failed!</strong><br>
+                        Error: ${JSON.stringify(error)}<br>
+                        Check console for details.
+                    `;
+                    result.classList.add('error');
+                });
+        }
+    </script>
+</body>
+</html>
